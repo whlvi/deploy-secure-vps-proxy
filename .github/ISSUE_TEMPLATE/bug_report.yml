@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible deployment, audit, or client-rendering problem
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste passwords, private keys, real UUIDs, subscription URLs, or unredacted client-result files."
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Secret-safety confirmation
+      options:
+        - label: I replaced all credentials and private values with `<REDACTED>`.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Preflight, Deployment, Certificate renewal, Loon, Quantumult X, Egern, Surge, Audit, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and redacted logs
+    validations:
+      required: true

@@ -1,0 +1,4 @@
+interface:
+  display_name: "安全部署 VPS 代理"
+  short_description: "一键部署并验证多客户端兼容的安全高速 VPS 代理"
+  default_prompt: "Use $deploy-secure-vps-proxy to safely deploy and verify proxy profiles for my VPS and Apple devices."

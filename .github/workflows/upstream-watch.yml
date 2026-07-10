@@ -1,0 +1,20 @@
+name: Watch official compatibility sources
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check official sources
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 skills/deploy-secure-vps-proxy/scripts/check_upstream_compatibility.py --format markdown | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+proxy-results-*/
+client-result.json
+*.key
+*.pem
+*.p12
+*.mobileconfig
+*.private.*

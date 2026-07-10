@@ -1,0 +1,37 @@
+name: Protocol compatibility update
+description: Report an official client/core protocol or syntax change
+title: "[Compatibility] "
+labels: [compatibility]
+body:
+  - type: input
+    id: product
+    attributes:
+      label: Client or core
+      placeholder: Loon / Quantumult X / Egern / Surge / sing-box / Certbot
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version/build
+    validations:
+      required: true
+  - type: input
+    id: official_source
+    attributes:
+      label: Official primary-source URL
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This report contains no credentials, private keys, or private subscription data.
+          required: true

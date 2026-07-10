@@ -358,8 +358,12 @@ PY
 firewall_additive() {
   if systemctl is-active --quiet ufw 2>/dev/null; then
     ufw allow 443/tcp >/dev/null
-    [[ "$MODE" == apple-auto || "$MODE" == balanced ]] && ufw allow 443/udp >/dev/null || true
-    [[ "$MODE" == minimal-universal ]] || ufw allow 8443/tcp >/dev/null
+    if [[ "$MODE" == apple-auto || "$MODE" == balanced ]]; then
+      ufw allow 443/udp >/dev/null
+    fi
+    if [[ "$MODE" != minimal-universal ]]; then
+      ufw allow 8443/tcp >/dev/null
+    fi
     ufw allow 80/tcp >/dev/null
   else
     warn 'UFW not active; no host firewall policy was rewritten'

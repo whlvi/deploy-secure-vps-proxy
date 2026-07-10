@@ -19,7 +19,11 @@ listener_udp() { ss -H -lnu 2>/dev/null | awk -v p=":$1" '$4 ~ p"$" {found=1} EN
 if command -v sing-box >/dev/null 2>&1; then
   version=$(sing-box version 2>/dev/null | head -1 || true)
   pass "sing-box installed: ${version:-unknown version}"
-  sing-box check -c "$CONFIG" >/dev/null 2>&1 && pass "active configuration validates" || failure "active configuration is invalid"
+  if sing-box check -c "$CONFIG" >/dev/null 2>&1; then
+    pass "active configuration validates"
+  else
+    failure "active configuration is invalid"
+  fi
 else
   failure "sing-box is not installed"
 fi
@@ -28,7 +32,11 @@ if grep -Eq '"insecure"[[:space:]]*:[[:space:]]*true' "$CONFIG" 2>/dev/null; the
 if grep -Eq '"level"[[:space:]]*:[[:space:]]*"debug"' "$CONFIG" 2>/dev/null; then warning "debug logging is enabled"; else pass "debug logging is not enabled"; fi
 if [[ "$MODE" == apple-auto ]]; then
   for protocol in vless hysteria2 anytls; do
-    grep -Eq '"type"[[:space:]]*:[[:space:]]*"'"$protocol"'"' "$CONFIG" 2>/dev/null && pass "$protocol inbound present" || failure "$protocol inbound missing"
+    if grep -Eq '"type"[[:space:]]*:[[:space:]]*"'"$protocol"'"' "$CONFIG" 2>/dev/null; then
+      pass "$protocol inbound present"
+    else
+      failure "$protocol inbound missing"
+    fi
   done
 fi
 if [[ -f "$RESULT" ]]; then
@@ -37,23 +45,29 @@ else
   warning "client result file not found; secret exposure check skipped"
 fi
 
-systemctl is-enabled sing-box >/dev/null 2>&1 && pass "service enabled" || warning "service not enabled"
-systemctl is-active sing-box >/dev/null 2>&1 && pass "service active" || failure "service not active"
+if systemctl is-enabled sing-box >/dev/null 2>&1; then pass "service enabled"; else warning "service not enabled"; fi
+if systemctl is-active sing-box >/dev/null 2>&1; then pass "service active"; else failure "service not active"; fi
 
-if [[ "$MODE" == minimal-universal ]]; then
-  listener_tcp 443 && pass "TCP 443 is listening" || failure "TCP 443 is not listening"
+if listener_tcp 443; then
+  pass "TCP 443 is listening"
 else
-  listener_tcp 443 && pass "TCP 443 is listening" || failure "TCP 443 is not listening"
-  [[ "$MODE" == apple-auto || "$MODE" == balanced ]] && listener_udp 443 && pass "UDP 443 is listening" || {
-    [[ "$MODE" == apple-auto || "$MODE" == balanced ]] && failure "UDP 443 is not listening" || true
-  }
-  listener_tcp 8443 && pass "TCP 8443 is listening" || failure "TCP 8443 is not listening"
+  failure "TCP 443 is not listening"
+fi
+if [[ "$MODE" != minimal-universal ]]; then
+  if [[ "$MODE" == apple-auto || "$MODE" == balanced ]]; then
+    if listener_udp 443; then pass "UDP 443 is listening"; else failure "UDP 443 is not listening"; fi
+  fi
+  if listener_tcp 8443; then pass "TCP 8443 is listening"; else failure "TCP 8443 is not listening"; fi
 fi
 
 if [[ -r "$CERT" ]]; then
-  openssl x509 -in "$CERT" -noout -checkend 172800 >/dev/null 2>&1 && pass "certificate valid beyond 48 hours" || failure "certificate expires within 48 hours or is invalid"
+  if openssl x509 -in "$CERT" -noout -checkend 172800 >/dev/null 2>&1; then
+    pass "certificate valid beyond 48 hours"
+  else
+    failure "certificate expires within 48 hours or is invalid"
+  fi
   san=$(openssl x509 -in "$CERT" -noout -ext subjectAltName 2>/dev/null | tail -n +2 | tr '\n' ' ' || true)
-  [[ -n "$san" ]] && pass "certificate SAN present: $san" || warning "certificate SAN could not be read"
+  if [[ -n "$san" ]]; then pass "certificate SAN present: $san"; else warning "certificate SAN could not be read"; fi
 else
   failure "certificate copy is not readable"
 fi

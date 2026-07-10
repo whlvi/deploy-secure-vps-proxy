@@ -67,7 +67,9 @@ done
 
 [[ -n "$HOST" ]] || die '--host is required'
 [[ "$USER" == 'root' ]] || die 'the reviewed installer requires SSH user root; use a root-capable maintenance window'
-[[ "$SSH_PORT" =~ ^[0-9]+$ ]] && ((SSH_PORT >= 1 && SSH_PORT <= 65535)) || die 'invalid SSH port'
+if [[ ! "$SSH_PORT" =~ ^[0-9]+$ ]] || ((SSH_PORT < 1 || SSH_PORT > 65535)); then
+  die 'invalid SSH port'
+fi
 [[ "$MODE" =~ ^(apple-auto|balanced|tcp-only|minimal-universal)$ ]] || die 'invalid --mode'
 [[ "$NODE_NAME" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || die '--node-name must contain only ASCII letters, digits, dot, underscore, or hyphen'
 [[ "$HOST" =~ ^[A-Za-z0-9._:-]+$ ]] || die 'invalid --host'
@@ -104,7 +106,7 @@ select_reality_sni() {
 }
 
 if [[ -z "$REALITY_SNI" && "$MODE" != minimal-universal ]]; then select_reality_sni; fi
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 REMOTE_SCRIPT="$SCRIPT_DIR/remote_install.sh"
 [[ -r "$REMOTE_SCRIPT" ]] || die "missing reviewed remote installer: $REMOTE_SCRIPT"
 

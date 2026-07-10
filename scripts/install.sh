@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 SOURCE="$ROOT/skills/deploy-secure-vps-proxy"
 TARGET="${CODEX_HOME:-$HOME/.codex}/skills/deploy-secure-vps-proxy"
 REPLACE=0

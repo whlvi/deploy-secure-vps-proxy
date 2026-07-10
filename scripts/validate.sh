@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 SKILL="$ROOT/skills/deploy-secure-vps-proxy"
 
 [[ -f "$SKILL/SKILL.md" ]] || { printf '%s\n' 'FAIL missing SKILL.md' >&2; exit 1; }

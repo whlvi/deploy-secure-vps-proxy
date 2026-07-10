@@ -74,7 +74,11 @@ port_used() {
 
 preflight() {
   check_os
-  [[ "$(df -Pk / | awk 'NR==2 {print $4}')" -ge 1048576 ]] && pass 'at least 1 GiB free on /' || die 'less than 1 GiB free on /'
+  if [[ "$(df -Pk / | awk 'NR==2 {print $4}')" -ge 1048576 ]]; then
+    pass 'at least 1 GiB free on /'
+  else
+    die 'less than 1 GiB free on /'
+  fi
   if timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -qx yes; then pass 'system clock synchronized'; else warn 'system clock synchronization not confirmed'; fi
   if [[ -e /etc/sing-box/config.json || -e /etc/systemd/system/sing-box.service || -e /etc/x-ui/x-ui.db ]]; then
     die 'existing sing-box/Xray/3x-ui ownership detected; do not overwrite it with the one-click path'
@@ -109,7 +113,11 @@ PY
     pass "public IP certificate identity: $CERT_IDENTITY"
   fi
   if [[ "$MODE" != minimal-universal && -n "$REALITY_SNI" ]]; then
-    curl -fsSL --max-time 10 -o /dev/null "https://$REALITY_SNI/" && pass "REALITY target $REALITY_SNI is reachable from VPS" || die "REALITY target $REALITY_SNI failed HTTPS reachability"
+    if curl -fsSL --max-time 10 -o /dev/null "https://$REALITY_SNI/"; then
+      pass "REALITY target $REALITY_SNI is reachable from VPS"
+    else
+      die "REALITY target $REALITY_SNI failed HTTPS reachability"
+    fi
     printf '' | openssl s_client -connect "$REALITY_SNI:443" -servername "$REALITY_SNI" -tls1_3 2>/dev/null | grep -Eq 'Protocol *: TLSv1.3|New, TLSv1.3' || die "REALITY target $REALITY_SNI does not pass TLS 1.3 handshake"
     if getent ahosts "$REALITY_SNI" | awk '{print $1}' | grep -Fxq "$SERVER"; then die 'REALITY target resolves to the VPS; choose a separate site'; fi
   elif [[ "$MODE" != minimal-universal ]]; then
